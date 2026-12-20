@@ -1,12 +1,13 @@
 // Formulaire d'un fournisseur : même principe que celui d'un profil, avec les variables d'environnement en lignes.
-import { atom, Button, Callout, Field, Heading, Input, plugin, read, Row, set, Stack, Textarea, update } from 'orca'
+import { atom, Button, Callout, Field, Heading, Input, plugin, read, Row, Select, set, Stack, Textarea, update } from 'orca'
 import { copy } from './panel-copy'
+import { CUSTOM_PRESET, presetById, PROVIDER_PRESETS } from './presets'
 import { formatEnvLines, isEnvReference, newId, parseEnvLines, type FieldErrors, type Provider, type Store } from './store'
 
 /** Au-delà de cette longueur, un jeton qui n'est pas une référence `$NOM` ressemble à un vrai secret. */
 const LITERAL_TOKEN_MIN_LENGTH = 12
 
-type Draft = { id: string; name: string; baseUrl: string; token: string; extraEnv: string }
+type Draft = { id: string; preset: string; name: string; baseUrl: string; token: string; extraEnv: string }
 
 type FormState = { draft: Draft; isNew: boolean; errors: FieldErrors; formError: string | null; busy: boolean }
 
@@ -19,17 +20,28 @@ export function openProviderForm(_current: Store, provider: Provider | null): vo
   const draft: Draft = provider
     ? {
         id: provider.id,
+        preset: CUSTOM_PRESET,
         name: provider.name,
         baseUrl: provider.baseUrl,
         token: provider.token,
         extraEnv: formatEnvLines(provider.extraEnv)
       }
-    : { id: newId('provider'), name: '', baseUrl: '', token: '', extraEnv: '' }
+    : { id: newId('provider'), preset: CUSTOM_PRESET, name: '', baseUrl: '', token: '', extraEnv: '' }
   set(providerForm, { draft, isNew: provider === null, errors: {}, formError: null, busy: false })
 }
 
 function patch(change: Partial<Draft>): void {
   update(providerForm, (state) => (state ? { ...state, draft: { ...state.draft, ...change } } : state))
+}
+
+/** Remplit le formulaire depuis un modèle ; « Vide » le remet à zéro. L'identifiant ne change pas. */
+function applyPreset(presetId: string): void {
+  const preset = presetById(presetId)
+  patch(
+    preset
+      ? { preset: preset.id, name: preset.name, baseUrl: preset.baseUrl, token: preset.token, extraEnv: formatEnvLines(preset.extraEnv) }
+      : { preset: CUSTOM_PRESET, name: '', baseUrl: '', token: '', extraEnv: '' }
+  )
 }
 
 function close(): void {
@@ -92,6 +104,20 @@ export function renderProviderForm(onStore: (next: Store) => void) {
   return (
     <Stack gap="md">
       <Heading level={3}>{isNew ? m.newProvider : m.editProviderTitle}</Heading>
+      {isNew ? (
+        <Field label={m.fieldPreset}>
+          <Select
+            label={m.fieldPreset}
+            labelHidden
+            value={draft.preset}
+            options={[
+              { value: CUSTOM_PRESET, label: m.presetCustom },
+              ...PROVIDER_PRESETS.map((preset) => ({ value: preset.id, label: preset.name }))
+            ]}
+            onChange={applyPreset}
+          />
+        </Field>
+      ) : null}
       <Field label={m.fieldName} error={errors.name}>
         <Input label={m.fieldName} labelHidden value={draft.name} invalid={!!errors.name} onChange={(name) => patch({ name })} />
       </Field>

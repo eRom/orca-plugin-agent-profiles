@@ -82,6 +82,8 @@ export type Messages = {
   fieldEffort: string
   fieldExtraArgs: string
   extraArgsPlaceholder: string
+  fieldPreset: string
+  presetCustom: string
   fieldBaseUrl: string
   fieldToken: string
   tokenPlaceholder: string
@@ -167,6 +169,8 @@ const fr: Messages = {
   fieldEffort: 'Effort',
   fieldExtraArgs: 'Arguments supplémentaires',
   extraArgsPlaceholder: 'Un argument par ligne',
+  fieldPreset: 'Partir de',
+  presetCustom: 'Vide',
   fieldBaseUrl: 'URL de base',
   fieldToken: 'Jeton',
   tokenPlaceholder: '$NOM',
@@ -259,6 +263,8 @@ const en: Messages = {
   fieldEffort: 'Effort',
   fieldExtraArgs: 'Extra arguments',
   extraArgsPlaceholder: 'One argument per line',
+  fieldPreset: 'Start from',
+  presetCustom: 'Blank',
   fieldBaseUrl: 'Base URL',
   fieldToken: 'Token',
   tokenPlaceholder: '$NAME',

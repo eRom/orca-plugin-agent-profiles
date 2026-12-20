@@ -674,6 +674,35 @@ test('lists providers below the groups, and shows a hint when there is none', as
   await expectClean(empty.view)
 })
 
+test('a new provider can start from a preset, an existing one cannot', async () => {
+  const { view, providerSaves } = await open({ store: { ...SAMPLE_STORE, providers: [], profiles: [] } })
+  await view.press({ label: COPY.newProvider })
+  await view.select({ label: COPY.fieldPreset }, 'oceantoken')
+  await view.press({ text: COPY.save })
+  assert.equal(providerSaves.length, 1)
+  const { name, baseUrl, token, extraEnv } = providerSaves[0]!
+  assert.deepEqual({ name, baseUrl, token, extraEnv }, {
+    name: 'OceanToken', baseUrl: 'https://api.oceantoken.ai', token: '$OCEANTOKEN_API_KEY', extraEnv: {}
+  })
+  await expectClean(view)
+
+  const editing = await open()
+  await editing.view.press({ label: 'Modifier Ollama' })
+  assert.equal(editing.view.find({ label: COPY.fieldPreset }), null)
+  await expectClean(editing.view)
+})
+
+test('choosing Blank after a preset clears the form again', async () => {
+  const { view, providerSaves } = await open({ store: { ...SAMPLE_STORE, providers: [], profiles: [] } })
+  await view.press({ label: COPY.newProvider })
+  await view.select({ label: COPY.fieldPreset }, 'openrouter')
+  await view.select({ label: COPY.fieldPreset }, 'custom')
+  await view.press({ text: COPY.save })
+  const { name, baseUrl, token, extraEnv } = providerSaves[0]!
+  assert.deepEqual({ name, baseUrl, token, extraEnv }, { name: '', baseUrl: '', token: '', extraEnv: {} })
+  await expectClean(view)
+})
+
 test('warns about a long literal token only', async () => {
   const { view } = await open()
   await view.press({ label: 'Modifier OpenRouter' })
